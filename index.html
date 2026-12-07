@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d0618">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Livia</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { height: 100%; }
+
+  body {
+    background: #0d0618;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100%;
+    min-height: 100dvh;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+    color: #fff;
+  }
+
+  /* === BACKGROUND: dark night with moving aurora blobs === */
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: radial-gradient(ellipse at top, #1d0b33 0%, #0d0618 60%);
+  }
+
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.55;
+    will-change: transform;
+  }
+  .blob--1 { width: 70vw; height: 70vw; background: #b026ff; top: -15vw; left: -20vw; animation: move1 18s ease-in-out infinite alternate; }
+  .blob--2 { width: 65vw; height: 65vw; background: #ff2d95; bottom: -10vw; right: -25vw; animation: move2 22s ease-in-out infinite alternate; }
+  .blob--3 { width: 55vw; height: 55vw; background: #2de2ff; top: 40%; left: 20%; opacity: 0.3; animation: move3 26s ease-in-out infinite alternate; }
+
+  @keyframes move1 { to { transform: translate(25vw, 30vh) scale(1.2); } }
+  @keyframes move2 { to { transform: translate(-30vw, -35vh) scale(1.15); } }
+  @keyframes move3 { to { transform: translate(-25vw, 20vh) scale(0.85); } }
+
+  /* Fine grain overlay for a premium look */
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.08;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  .content {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 2rem 1.5rem;
+    padding-top: max(2rem, env(safe-area-inset-top));
+    padding-bottom: max(2rem, env(safe-area-inset-bottom));
+    padding-left: max(1.5rem, env(safe-area-inset-left));
+    padding-right: max(1.5rem, env(safe-area-inset-right));
+  }
+
+  /* === AVATAR with spinning neon ring === */
+  .avatar-wrap {
+    position: relative;
+    width: 104px;
+    height: 104px;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    padding: 3px;
+  }
+  .avatar-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #ff2d95, #b026ff, #2de2ff, #ff2d95);
+    animation: spin 4s linear infinite;
+    filter: drop-shadow(0 0 10px rgba(255, 45, 149, 0.6));
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .avatar {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #1d0b33;
+    border: 3px solid #0d0618;
+  }
+
+  /* === NAME with shimmering gradient === */
+  h1 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(90deg, #ffffff, #ffb3dc, #d9a6ff, #a6f4ff, #ffffff);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 5s linear infinite;
+    filter: drop-shadow(0 0 12px rgba(255, 45, 149, 0.35));
+  }
+  @keyframes shimmer { to { background-position: 200% center; } }
+
+  .tagline {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 0.75rem;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .tagline:empty { display: none; }
+
+  /* === LOCATION PILL (glass) === */
+  .location-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 16px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 1.4rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 999px;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3cff8f;
+    box-shadow: 0 0 8px #3cff8f;
+    flex-shrink: 0;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  /* === FLOATING GLITTER === */
+  .glitter {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 5;
+  }
+  .sparkle {
+    position: absolute;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.9);
+    will-change: transform, opacity;
+    animation-name: glitter-float, twinkle;
+    animation-timing-function: ease-in-out, ease-in-out;
+    animation-iteration-count: infinite, infinite;
+  }
+  .sparkle--star { background: none; box-shadow: none; border-radius: 0; }
+  .sparkle--star::before,
+  .sparkle--star::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    background: #ffffff;
+    border-radius: 2px;
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.95);
+    transform: translate(-50%, -50%);
+  }
+  .sparkle--star::before { width: 100%; height: 16%; }
+  .sparkle--star::after  { width: 16%; height: 100%; }
+
+  @keyframes glitter-float {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+    25%  { transform: translate3d(var(--x1), var(--y1), 0) rotate(45deg); }
+    50%  { transform: translate3d(var(--x2), var(--y2), 0) rotate(90deg); }
+    75%  { transform: translate3d(var(--x3), var(--y3), 0) rotate(135deg); }
+    100% { transform: translate3d(0, 0, 0) rotate(180deg); }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: var(--op, 0.9); }
+    50%      { opacity: 0.1; }
+  }
+
+  /* === BUTTONS (frosted glass with neon edge) === */
+  .buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    width: 100%;
+    max-width: 340px;
+  }
+
+  .btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 56px;
+    padding: 0 1.5rem;
+    color: #ffffff;
+    font-size: 1.02rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  /* Light sweep across buttons */
+  .btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+    transform: skewX(-20deg);
+    animation: sweep 5s ease-in-out infinite;
+  }
+  .btn:nth-child(2)::after { animation-delay: 0.4s; }
+  .btn:nth-child(3)::after { animation-delay: 0.8s; }
+  @keyframes sweep {
+    0%, 60% { left: -60%; }
+    100%    { left: 130%; }
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+    background: rgba(255, 255, 255, 0.12);
+  }
+  @media (hover: hover) {
+    .btn:hover { background: rgba(255, 255, 255, 0.12); }
+  }
+
+  /* === FEATURED BUTTON: neon gradient + glow + wiggle === */
+  .btn--featured {
+    border: none;
+    background: linear-gradient(90deg, #ff2d95, #b026ff, #ff2d95);
+    background-size: 200% auto;
+    box-shadow: 0 0 22px rgba(255, 45, 149, 0.55), 0 6px 20px rgba(0, 0, 0, 0.3);
+    animation: gradient-move 4s linear infinite, featured-wiggle 4s ease-in-out infinite;
+  }
+  .btn--featured:active { background: linear-gradient(90deg, #ff2d95, #b026ff, #ff2d95); background-size: 200% auto; }
+  @keyframes gradient-move { to { background-position: 200% center; } }
+  @keyframes featured-wiggle {
+    0%, 70%, 100% { transform: translateX(0); }
+    77%           { transform: translateX(-1.5px); }
+    84%           { transform: translateX(1.5px); }
+    91%           { transform: translateX(-1px); }
+  }
+
+  /* === MOBILE === */
+  @media (max-width: 480px) {
+    .content {
+      justify-content: flex-start;
+      padding-top: max(18vh, env(safe-area-inset-top));
+    }
+    .avatar-wrap { width: 118px; height: 118px; margin-bottom: 1rem; }
+    h1 { font-size: 2rem; }
+    .location-pill { font-size: 0.82rem; padding: 8px 16px; margin-bottom: 1.6rem; }
+    .buttons { max-width: none; gap: 0.9rem; }
+    .btn { min-height: 58px; font-size: 1.06rem; border-radius: 18px; }
+    .blob { filter: blur(55px); }
+  }
+  @media (max-width: 480px) and (max-height: 700px) {
+    .content { padding-top: max(9vh, env(safe-area-inset-top)); }
+    .avatar-wrap { width: 100px; height: 100px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blob, .avatar-wrap::before, h1, .btn, .btn::after, .sparkle, .dot { animation: none !important; }
+    .glitter { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<script>
+// === EDIT YOUR DESTINATION URLS HERE ===
+// /link  -> "skynda in"-knappen
+// /insta -> "skriv här"-knappen
+// Båda länkarna MÅSTE börja med https:// (eller http://)
+
+var path = window.location.pathname.replace(/\/$/, '');
+
+if (path === '/link') {
+  window.location.replace('LÄNK');
+}
+if (path === '/insta') {
+  window.location.replace('LÄNK');
+}
+</script>
+
+<!-- Background -->
+<div class="bg">
+  <div class="blob blob--1"></div>
+  <div class="blob blob--2"></div>
+  <div class="blob blob--3"></div>
+</div>
+<div class="grain"></div>
+
+<!-- Glitter -->
+<div class="glitter" id="glitter" aria-hidden="true"></div>
+
+<!-- Content -->
+<div class="content">
+  <!-- Byt src till Livias profilbild -->
+  <div class="avatar-wrap">
+    <img class="avatar" src="LÄNK" alt="">
+  </div>
+
+  <h1>Livia</h1>
+  <p class="tagline"></p>
+
+  <div class="location-pill">
+    <span class="dot"></span>
+    <span id="loc-text"></span>
+  </div>
+
+  <div class="buttons">
+    <a class="btn btn--featured" href="/link" target="_blank">skynda in</a>
+    <a class="btn" href="/insta" target="_blank">skriv här</a>
+    <a class="btn" href="LÄNK" target="_blank">Insta</a>
+  </div>
+</div>
+
+<script>
+// Glitter: sparkles floating around and twinkling
+(function() {
+  var container = document.getElementById('glitter');
+  if (!container) return;
+
+  var COUNT = window.innerWidth < 480 ? 35 : 60;
+
+  for (var i = 0; i < COUNT; i++) {
+    var s = document.createElement('span');
+    var isStar = Math.random() < 0.3;
+    s.className = 'sparkle' + (isStar ? ' sparkle--star' : '');
+
+    s.style.left = (Math.random() * 100) + 'vw';
+    s.style.top = (Math.random() * 100) + 'vh';
+
+    var size = isStar ? (6 + Math.random() * 7) : (1.5 + Math.random() * 3);
+    s.style.width = size.toFixed(1) + 'px';
+    s.style.height = size.toFixed(1) + 'px';
+
+    function r() { return (Math.random() * 80 - 40).toFixed(0) + 'px'; }
+    s.style.setProperty('--x1', r()); s.style.setProperty('--y1', r());
+    s.style.setProperty('--x2', r()); s.style.setProperty('--y2', r());
+    s.style.setProperty('--x3', r()); s.style.setProperty('--y3', r());
+
+    var float = 10 + Math.random() * 12;
+    var tw = 1.5 + Math.random() * 2.5;
+    s.style.animationDuration = float.toFixed(2) + 's, ' + tw.toFixed(2) + 's';
+    s.style.animationDelay = (-Math.random() * float).toFixed(2) + 's, ' + (-Math.random() * tw).toFixed(2) + 's';
+    s.style.setProperty('--op', (0.6 + Math.random() * 0.4).toFixed(2));
+
+    container.appendChild(s);
+  }
+})();
+</script>
+
+<script>
+// Geolocation: "5 minutes ago in: [city]"
+(function() {
+  var fallbacks = [
+    "Stockholm","Göteborg","Malmö","Uppsala","Linköping","Örebro","Västerås",
+    "Helsingborg","Norrköping","Jönköping","Umeå","Lund","Gävle","Borås","Sundsvall",
+    "Oslo","Bergen","Trondheim","Stavanger","Drammen","Kristiansand","Tromsø","Ålesund"
+  ];
+  function setCity(city) {
+    var c = (city && city.trim().length > 1) ? city.trim() : fallbacks[Math.floor(Math.random() * fallbacks.length)];
+    document.getElementById('loc-text').textContent = '5 minutes ago in: ' + c;
+  }
+  function get(url, extract) {
+    return fetch(url, { cache: 'no-store' }).then(function(r) { return r.json(); }).then(function(d) {
+      var v = extract(d);
+      if (!v || v.trim().length < 2) throw new Error('no city');
+      return v;
+    });
+  }
+  get('https://ipinfo.io/json', function(d) { return d && d.city; })
+    .catch(function() { return get('https://ip-api.com/json/?fields=city,regionName', function(d) { return d && (d.city || d.regionName); }); })
+    .catch(function() { return get('https://ipapi.co/json/', function(d) { return d && (d.city || d.region); }); })
+    .then(function(city) { setCity(city); })
+    .catch(function() { setCity(null); });
+})();
+</script>
+
+</body>
+</html>
