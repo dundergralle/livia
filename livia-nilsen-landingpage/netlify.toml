@@ -1,0 +1,28 @@
+[[redirects]]
+  from = "/link"
+  to = "/link.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/skriv"
+  to = "/skriv.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/instagram"
+  to = "/instagram.html"
+  status = 200
+  force = true
+
+# Snabbare laddning: typsnitt och bilder sparas i webbläsaren en vecka
+[[headers]]
+  for = "/*.woff2"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/*.jpg"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
